@@ -33,7 +33,6 @@ registry/
   registry.py          — pool manager, FastAPI app (port 4000)
 agent/
   agent.py             — agent skeleton worker (uvicorn, /api/load, /api/run)
-  load.py              — package-based CLI loader
   load_from_db.py      — DB-based CLI loader
 migrations/
   001_task_agent_routing.sql
