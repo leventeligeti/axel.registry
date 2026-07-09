@@ -19,6 +19,9 @@ Backward compat (megmarad):
 import logging
 import os
 import socket
+
+from dotenv import load_dotenv
+load_dotenv()
 import subprocess
 import sys
 import threading
@@ -45,15 +48,15 @@ DB_NAME = os.environ.get("DB_NAME", "YOUR_DB_NAME")
 DB_USER = os.environ.get("DB_USER", "axel")
 DB_PASS = os.environ.get("DB_PASS", "axel")
 
-AGENT_PY_DIR     = Path(__file__).parent.parent / "agent"
+AGENT_PY_DIR     = Path(os.environ.get("AGENT_PY_DIR", str(Path(__file__).parent / "agent")))
 UVICORN_BIN      = str(Path(sys.executable).parent / "uvicorn")
 
-PORT_RANGE_START = 4200
-PORT_RANGE_END   = 4299
+PORT_RANGE_START = int(os.environ.get("PORT_RANGE_START", "4200"))
+PORT_RANGE_END   = int(os.environ.get("PORT_RANGE_END",   "4299"))
 
-HEALTH_INTERVAL  = 15   # mp
-STALE_AFTER      = 60   # mp — külső agent dead ha nem válaszol ennyi ideig
-SPAWN_TIMEOUT    = 15   # mp — ennyi ideig várunk hogy az agent elinduljon
+HEALTH_INTERVAL  = int(os.environ.get("HEALTH_INTERVAL", "15"))
+STALE_AFTER      = int(os.environ.get("STALE_AFTER",     "60"))
+SPAWN_TIMEOUT    = int(os.environ.get("SPAWN_TIMEOUT",   "15"))
 
 # ── State ─────────────────────────────────────────────────────────────────────
 
