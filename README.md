@@ -34,18 +34,15 @@ registry/
 agent/
   agent.py             — agent skeleton worker (uvicorn, /api/load, /api/run)
   load.py              — package-based CLI loader
-  load_from_db.py      — DB-based CLI loader with per-agent preambles
-deploy/
-  systemd/
-    axel-registry.service   — systemd unit template
-  env/
-    axel-agent-*.env.template
-  setup.sh             — first-time install (venv, dirs, systemd)
-  reload.sh            — reload a running agent from DB
+  load_from_db.py      — DB-based CLI loader
 migrations/
   001_task_agent_routing.sql
 requirements.txt
 ```
+
+**[EN]** Deploy scripts and systemd unit are in the `axel.shared` repository under `prototype/deploy/`.
+
+**[HU]** A deploy szkriptek és a systemd unit az `axel.shared` repóban találhatók: `prototype/deploy/`.
 
 ---
 
