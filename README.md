@@ -29,8 +29,7 @@ Monitor loop (15s)
 ## Repository structure / Repo struktúra
 
 ```
-registry/
-  registry.py          — pool manager, FastAPI app (port 4000)
+registry.py            — pool manager, FastAPI app (port 4000)
 agent/
   agent.py             — agent skeleton worker (uvicorn, /api/load, /api/run)
   load_from_db.py      — DB-based CLI loader
