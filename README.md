@@ -1,8 +1,8 @@
 # axel.registry
 
-**[EN]** Lazy-spawn agent pool manager for the Axel Group AI agent system. Manages agent processes on demand — spawns, loads, health-checks, and idles them out automatically.
+**[EN]** Lazy-spawn agent pool manager for multi-agent AI systems. Manages agent processes on demand — spawns, loads, health-checks, and idles them out automatically.
 
-**[HU]** Az Axel Group AI agent rendszer lazy-spawn pool managere. Igény szerint indítja, tölti be, ellenőrzi és állítja le az agent process-eket.
+**[HU]** Lazy-spawn pool manager többágenses AI rendszerekhez. Igény szerint indítja, tölti be, ellenőrzi és állítja le az agent process-eket.
 
 ---
 
@@ -11,18 +11,18 @@
 ```
 GET /agent/{name}
       │
-      ├─ agent fut → visszaadja URL-t
-      └─ agent nem fut → spawn uvicorn → POST /api/load (DB-ből) → URL
+      ├─ agent running → return URL
+      └─ agent not running → spawn uvicorn → POST /api/load (from DB) → URL
 
 Monitor loop (15s)
-  ├─ health check minden pool-beli agentre
-  ├─ crash detect → pool-ból kiveszi
-  └─ idle timeout → kill (konfiguráció: axel_agent_config.idle_timeout)
+  ├─ health check all pool agents
+  ├─ crash detect → remove from pool
+  └─ idle timeout → kill (config: axel_agent_config.idle_timeout)
 ```
 
-**[EN]** The registry runs as a single systemd service. Pool-managed agents are launched as child processes (uvicorn), loaded from the database (`axel_agent_config`, `axel_system_prompts`, `axel_tools`), and automatically killed after an idle period. External agents (e.g. AXEL itself) can register/unregister via the backward-compat endpoints.
+**[EN]** The registry runs as a single process (or systemd service). Pool-managed agents are launched as child processes (uvicorn), loaded from a PostgreSQL database, and automatically killed after an idle period. External agents can register/unregister via the backward-compat endpoints.
 
-**[HU]** A registry egyetlen systemd service-ként fut. A pool-kezelt agenteket child process-ként (uvicorn) indítja, DB-ből tölti be (`axel_agent_config`, `axel_system_prompts`, `axel_tools`), és az idle timeout lejártával automatikusan leállítja. Külső agentk (pl. maga az AXEL) a backward-compat endpointokon regisztrálhatnak.
+**[HU]** A registry egyetlen process-ként (vagy systemd service-ként) fut. A pool-kezelt agenteket child process-ként (uvicorn) indítja, PostgreSQL DB-ből tölti be, és az idle timeout lejártával automatikusan leállítja. Külső agentk a backward-compat endpointokon regisztrálhatnak.
 
 ---
 
@@ -37,7 +37,7 @@ agent/
   load_from_db.py      — DB-based CLI loader with per-agent preambles
 deploy/
   systemd/
-    axel-registry.service
+    axel-registry.service   — systemd unit template
   env/
     axel-agent-*.env.template
   setup.sh             — first-time install (venv, dirs, systemd)
@@ -66,9 +66,9 @@ requirements.txt
 
 ## Database / Adatbázis
 
-**[EN]** Agent configuration is stored in `YOUR_DB_NAME`:
+**[EN]** Agent configuration is stored in a PostgreSQL database. Required tables:
 
-**[HU]** Az agent konfiguráció az `YOUR_DB_NAME` DB-ben van:
+**[HU]** Az agent konfiguráció PostgreSQL adatbázisban tárolódik. Szükséges táblák:
 
 | Table | Purpose |
 |-------|---------|
@@ -81,34 +81,32 @@ requirements.txt
 
 ## Port range / Port tartomány
 
-**[EN]** Pool-managed agents get a dynamic port from `4200–4299`. The registry itself runs on port `4000`.
+**[EN]** Pool-managed agents get a dynamic port from `4200–4299`. The registry itself runs on port `4000`. Both ranges are configurable.
 
-**[HU]** A pool-kezelt agentk `4200–4299` közötti dinamikus portot kapnak. Maga a registry a `4000`-es porton fut.
+**[HU]** A pool-kezelt agentk `4200–4299` közötti dinamikus portot kapnak. Maga a registry a `4000`-es porton fut. Mindkét tartomány konfigurálható.
 
 ---
 
-## Deploy
-
-**[EN]** Deployment is automatic via crontab (`*/2 * * * *`):
-
-**[HU]** A deploy automatikus, crontab (`*/2 * * * *`) vezérli:
-
-```
-git push origin develop
-  → deploy-all.sh detects change in axel.registry or axel.shared
-  → pip install -r requirements.txt
-  → pip install -e axel.shared
-  → systemctl --user restart axel-registry
-```
-
-Deploy log: `/opt/tools/servers/axel-group/axel-registry/deploy.log`  
-Runtime log: `/opt/tools/servers/axel-group/axel-registry/logs/registry.log`  
-Agent logs: `/opt/tools/servers/axel-group/axel-registry/logs/agents/{NAME}.log`
-
-### First-time setup / Első telepítés
+## Setup / Telepítés
 
 ```bash
+# First-time setup: creates venv, directories, installs systemd unit
 bash deploy/setup.sh
+
+# Start
+systemctl --user start axel-registry
+
+# Health check
+curl http://localhost:4000/health
+curl http://localhost:4000/agents
+```
+
+**[EN]** Environment variables required (see `deploy/env/*.env.template`):
+
+**[HU]** Szükséges környezeti változók (lásd `deploy/env/*.env.template`):
+
+```
+DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS
 ```
 
 ---
@@ -117,26 +115,20 @@ bash deploy/setup.sh
 
 **[EN]** `agent/agent.py` is a generic FastAPI worker. It starts empty and receives its identity, system prompt, LLM config, and tools via `POST /api/load`. The registry calls this automatically after spawning. Tools are Python code snippets executed in a shared preamble namespace — no file system access required.
 
-**[HU]** Az `agent/agent.py` egy generikus FastAPI worker. Üresen indul, az identitását, system promptját, LLM konfigját és toolait a `POST /api/load` híváson keresztül kapja. Ezt a registry automatikusan meghívja a spawn után. A toolok Python kódtöredékek, amelyek egy közös preamble namespace-ben futnak — nincs szükség fájlrendszer-hozzáférésre.
+**[HU]** Az `agent/agent.py` egy generikus FastAPI worker. Üresen indul, az identitását, system promptját, LLM konfigját és tool-jait a `POST /api/load` híváson keresztül kapja. Ezt a registry automatikusan meghívja a spawn után. A toolok Python kódtöredékek, amelyek egy közös preamble namespace-ben futnak — nincs szükség fájlrendszer-hozzáférésre.
 
 ```
-POST /api/load   → betölti az agent csomagot
-POST /api/run    → task futtatás (sync vagy async callback)
-GET  /api/whoami → státusz, tool lista
-GET  /api/status → részletes állapot
+POST /api/load   → load agent package (identity, system prompt, tools)
+POST /api/run    → run task (sync or async callback)
+GET  /api/whoami → status, tool list
+GET  /api/status → detailed state
 GET  /health     → liveness check
 ```
 
 ---
 
-## Server / Szerver
+## Requirements / Követelmények
 
-**[EN]** Runs on `zagyva.local` (192.168.0.50) as a user systemd service.
-
-**[HU]** `zagyva.local` (192.168.0.50) gépen fut, user systemd service-ként.
-
-```bash
-systemctl --user status axel-registry
-curl http://localhost:4000/health
-curl http://localhost:4000/agents
-```
+- Python 3.10+
+- PostgreSQL 14+ (with `axel_agent_config`, `axel_system_prompts`, `axel_tools` tables)
+- See `requirements.txt` for Python dependencies
