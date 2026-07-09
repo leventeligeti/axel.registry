@@ -155,9 +155,9 @@ def _get_preamble(agent_name: str) -> str:
 
 def _llm_config() -> dict:
     return {
-        "url":         os.environ.get("LLM_URL",     "http://zagyva.local:4100/v1"),
-        "model":       os.environ.get("LLM_MODEL",   "deepseek-v3"),
-        "api_key":     os.environ.get("LLM_API_KEY", "REDACTED_LLM_API_KEY"),
+        "url":         os.environ.get("LLM_URL",     ""),
+        "model":       os.environ.get("LLM_MODEL",   ""),
+        "api_key":     os.environ.get("LLM_API_KEY", ""),
         "temperature": float(os.environ.get("LLM_TEMP", "0.4")),
         "max_tokens":  int(os.environ.get("LLM_MAX_TOKENS", "4096")),
     }
