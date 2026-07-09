@@ -180,9 +180,9 @@ def main():
                         help="Registry URL (pl. http://localhost:4000)")
     parser.add_argument("--db-host", default=os.environ.get("DB_HOST", "127.0.0.1"))
     parser.add_argument("--db-port", type=int, default=int(os.environ.get("DB_PORT", "5432")))
-    parser.add_argument("--db-name", default=os.environ.get("DB_NAME", "YOUR_DB_NAME"))
-    parser.add_argument("--db-user", default=os.environ.get("DB_USER", "axel"))
-    parser.add_argument("--db-pass", default=os.environ.get("DB_PASS", "axel"))
+    parser.add_argument("--db-name", default=os.environ.get("DB_NAME", ""))
+    parser.add_argument("--db-user", default=os.environ.get("DB_USER", ""))
+    parser.add_argument("--db-pass", default=os.environ.get("DB_PASS", ""))
 
     args = parser.parse_args()
 

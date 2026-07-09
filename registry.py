@@ -44,9 +44,9 @@ logging.basicConfig(
 
 DB_HOST = os.environ.get("DB_HOST", "127.0.0.1")
 DB_PORT = int(os.environ.get("DB_PORT", "5432"))
-DB_NAME = os.environ.get("DB_NAME", "YOUR_DB_NAME")
-DB_USER = os.environ.get("DB_USER", "axel")
-DB_PASS = os.environ.get("DB_PASS", "axel")
+DB_NAME = os.environ.get("DB_NAME", "")
+DB_USER = os.environ.get("DB_USER", "")
+DB_PASS = os.environ.get("DB_PASS", "")
 
 AGENT_PY_DIR     = Path(os.environ.get("AGENT_PY_DIR", str(Path(__file__).parent / "agent")))
 UVICORN_BIN      = str(Path(sys.executable).parent / "uvicorn")
